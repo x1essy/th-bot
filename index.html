@@ -42,15 +42,15 @@ select.f,input.f,textarea.f{width:100%;min-height:52px;padding:14px 16px;margin-
 <button id="send">Записаться</button>
 <script>
 const tg=window.Telegram.WebApp;tg.ready();tg.expand();
-// id и цены должны совпадать с bot.py
-const S=[['wash','Детейлинг-мойка',2300],['interior','Химчистка салона',9000],['polish','Полировка кузова',9000],['lights','Полировка фар',1500],['glass','Антидождь на стёкла',1500],['engine','Мойка двигателя',1500]];
+// цены: [седан, кроссовер, внедорожник]; id и цены должны совпадать с bot.py
+const S=[['wash','Детейлинг-мойка',[2300,2800,3200]],['interior','Химчистка салона',[9000,11000,12500]],['polish','Полировка кузова',[9000,11000,12500]],['lights','Полировка фар',[1500,1500,1500]],['glass','Антидождь на стёкла',[1500,1800,2100]],['engine','Мойка двигателя',[1500,1800,2100]]];
 const D={wash:'Кузов, пороги и диски',interior:'Сиденья, пол, потолок и пластик',polish:'Блеск и меньше мелких царапин',lights:'Прозрачная оптика, лучше свет',glass:'Капли сами слетают со стекла',engine:'Чистый подкапотный отсек'};
-const K={sedan:1,cross:1.2,suv:1.4};
+const K={sedan:0,cross:1,suv:2};
 const $=id=>document.getElementById(id);
 const fmt=n=>n.toLocaleString('ru-RU')+' ₽';
 const picked=()=>[...document.querySelectorAll('#list input:checked')].map(e=>e.value);
 S.forEach(([id,n])=>$('list').insertAdjacentHTML('beforeend',`<label class="s"><input type="checkbox" value="${id}"><span>${n}<em>${D[id]}</em></span><small id="p_${id}"></small></label>`));
-function update(){const k=K[$('car').value];let t=0;S.forEach(([id,,p])=>{const v=Math.round(p*k);$('p_'+id).textContent='от '+fmt(v);if(picked().includes(id))t+=v});$('send').textContent=t?'Записаться, от '+fmt(t):'Записаться'}
+function update(){const k=K[$('car').value];let t=0;S.forEach(([id,,p])=>{const v=p[k];$('p_'+id).textContent=fmt(v);if(picked().includes(id))t+=v});$('send').textContent=t?'Записаться, '+fmt(t):'Записаться'}
 document.addEventListener('change',update);update();
 [...$('car').options].forEach((o,i)=>{const b=document.createElement('button');b.type='button';b.textContent=['Седан','Кроссовер','Внедорожник'][i];b.setAttribute('aria-pressed',!i);b.onclick=()=>{$('car').value=o.value;[...$('seg').children].forEach(x=>x.setAttribute('aria-pressed',x===b));update()};$('seg').append(b)});
 for(let h=9;h<=19;h++)$('time').add(new Option(h+':00'));
