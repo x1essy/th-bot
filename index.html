@@ -27,8 +27,18 @@ select.f,input.f,textarea.f{width:100%;min-height:52px;padding:14px 16px;margin-
 .f:focus{outline:0;border-color:var(--acc)}
 #send{position:fixed;left:14px;right:14px;width:calc(100% - 28px);bottom:calc(12px + env(safe-area-inset-bottom));padding:19px;border:0;border-radius:22px;background:var(--ink);color:var(--lime);font:800 15px Unbounded,system-ui;box-shadow:0 12px 30px #0c122855}
 #err{color:#c2410c;min-height:22px;margin:6px 4px}
+.gal{margin-top:14px}
+#slides{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:26px}
+#slides::-webkit-scrollbar{display:none}
+figure{position:relative;flex:0 0 100%;margin:0;aspect-ratio:1;scroll-snap-align:start;overflow:hidden;border-radius:26px;background:var(--ink)}
+figure img{width:100%;height:100%;object-fit:cover}
+figcaption{position:absolute;inset:auto 0 0;padding:44px 18px 16px;color:#fff;background:linear-gradient(transparent,#0c1228e6);font:500 15px Unbounded,system-ui}
+#dots{display:flex;justify-content:center;gap:6px;margin-top:10px}
+#dots i{width:7px;height:7px;border-radius:9px;background:#c5cde0;transition:width .3s}
+#dots i.on{width:22px;background:var(--acc)}
 </style></head><body>
 <header><h1>Грязнулька53</h1><p>Детейлинг в Великом Новгороде</p><p class="hint">Сотрите грязь пальцем</p><canvas id="mud" aria-hidden="true"></canvas></header>
+<section class="gal"><div id="slides"><figure><img src="1.jpg" alt="Пенная мойка"><figcaption>Пенная мойка</figcaption></figure><figure><img src="2.jpg" alt="Пена бережно снимает грязь"><figcaption>Пена бережно снимает грязь</figcaption></figure><figure><img src="3.jpg" alt="Полируем до блеска"><figcaption>Полируем до блеска</figcaption></figure><figure><img src="4.jpg" alt="Чистим каждую деталь"><figcaption>Чистим каждую деталь</figcaption></figure><figure><img src="5.jpg" alt="Салон как новый"><figcaption>Салон как новый</figcaption></figure></div><div id="dots"></div></section>
 <h2>Кузов</h2>
 <div class="seg" id="seg"></div><select id="car" hidden><option value="sedan">Седан / хэтчбек</option><option value="cross">Кроссовер</option><option value="suv">Внедорожник / минивэн</option></select>
 <h2>Услуги</h2><div id="list"></div>
@@ -74,4 +84,13 @@ x.fillStyle='#fff';x.font='800 20px system-ui';x.textAlign='center';x.fillText('
 let wiped=0;
 c.onpointermove=e=>{const r=c.getBoundingClientRect();x.globalCompositeOperation='destination-out';x.beginPath();x.arc(e.clientX-r.left,e.clientY-r.top,28,0,7);x.fill();if(++wiped>60){c.style.opacity=0;c.style.pointerEvents='none'}};
 c.onclick=()=>{c.style.opacity=0;c.style.pointerEvents='none'};
+const sl=$('slides'),dots=$('dots');let cur=0,pause=0;
+function paint(){[...dots.children].forEach((x,i)=>x.className=i===cur?'on':'')}
+function build(){dots.innerHTML='<i></i>'.repeat(sl.children.length);cur=Math.min(cur,Math.max(sl.children.length-1,0));paint();document.querySelector('.gal').hidden=!sl.children.length}
+sl.querySelectorAll('img').forEach(im=>{const bad=()=>{im.parentNode.remove();build()};if(im.complete&&!im.naturalWidth)bad();else im.onerror=bad});
+build();
+const step=()=>sl.clientWidth+10;
+sl.onscroll=()=>{cur=Math.round(sl.scrollLeft/step());paint()};
+sl.onpointerdown=sl.ontouchstart=()=>{pause=Date.now()+8000};
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches)setInterval(()=>{const n=sl.children.length;if(n>1&&Date.now()>pause)sl.scrollTo({left:(cur+1)%n*step(),behavior:'smooth'})},4000);
 </script></body></html>
