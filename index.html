@@ -50,6 +50,9 @@ h2{font:500 17px Unbounded,system-ui,sans-serif;margin:30px 4px 12px}
 .ticket::before{left:-11px}.ticket::after{right:-11px}
 .ticket p{display:flex;justify-content:space-between;gap:16px;margin:8px 0}.ticket span{color:#66708c}.ticket b{text-align:right}
 .ticket .sum{margin-top:14px;font:800 17px Unbounded,system-ui}
+.deal{padding:14px 16px;border-radius:18px;border:1px dashed var(--acc)}
+.agree{display:flex;gap:12px;align-items:center;margin:14px 4px}.agree input{width:24px;height:24px;flex:none;accent-color:var(--acc)}
+details{margin:0 4px 10px;color:var(--mute);font-size:13px}summary{cursor:pointer;color:var(--text)}
 </style></head><body>
 <header>
 <img src="1.jpg" alt="Машина в пене"><img src="2.jpg" alt="Пена на фаре"><img src="3.jpg" alt="Полировка"><img src="4.jpg" alt="Чистка руля"><img src="5.jpg" alt="Чистый салон">
@@ -68,6 +71,9 @@ h2{font:500 17px Unbounded,system-ui,sans-serif;margin:30px 4px 12px}
 <p><span>Когда</span><b id="tWhen"></b></p><p><span>Кузов</span><b id="tCar"></b></p><p><span>Услуги</span><b id="tList"></b></p>
 <p><span>Работа займёт</span><b id="tDur"></b></p>
 <p class="sum"><span>Итого</span><b id="tSum"></b></p></div>
+<p class="deal">🎁 Каждая 5-я мойка со скидкой 20%. Бот применит её сам.</p>
+<label class="agree"><input type="checkbox" id="consent"> <span>Даю согласие на обработку моих персональных данных</span></label>
+<details><summary>Текст согласия</summary><p>Я даю согласие оператору сервиса «Грязнулька53» (e-mail: mat.chek@bk.ru) на обработку моих персональных данных: имя, телефон, Telegram ID и имя пользователя, сведения об автомобиле и комментарий. Цель: запись на услуги, связь и напоминания. Действия: сбор, запись, хранение, использование, удаление. Срок: 1 год после последней записи. Отозвать согласие можно, написав оператору на указанный e-mail.</p></details>
 <div id="err" role="alert"></div>
 </main>
 <button id="send">Записаться</button>
@@ -106,11 +112,11 @@ const two=n=>String(n).padStart(2,'0');let date='',time='';
 function need(){return picked().reduce((t,i)=>t+DUR[i],0)||1}
 function free1(day,h){const t=new Date(day+'T'+two(h)+':00');return t>new Date()&&!busy.has(day.replaceAll('-','')+two(h))}
 function slot(day,h){const d=new Date(day+'T12:00');
- for(let k=need();k>0;k--){if(!free1(day,h))return false;if(++h>19){h=9;d.setDate(d.getDate()+1);day=d.getFullYear()+'-'+two(d.getMonth()+1)+'-'+two(d.getDate())}}return true}
+ for(let k=need();k>0;k--){if(!free1(day,h))return false;if(++h>19){h=10;d.setDate(d.getDate()+1);day=d.getFullYear()+'-'+two(d.getMonth()+1)+'-'+two(d.getDate())}}return true}
 function press(box,b){[...box.children].forEach(x=>x.setAttribute('aria-pressed',x===b))}
-const HOURS=[9,10,11,12,13,14,15,16,17,18,19];
+const HOURS=[10,11,12,13,14,15,16,17,18,19];
 function times(){$('times').innerHTML='';if(time&&!slot(date,+time.slice(0,2)))time='';
- [['🌅 Утро',9,11],['☀️ День',12,16],['🌙 Вечер',17,19]].forEach(([title,a,z])=>{$('times').insertAdjacentHTML('beforeend',`<h3>${title}</h3>`);
+ [['🌅 Утро',10,11],['☀️ День',12,16],['🌙 Вечер',17,19]].forEach(([title,a,z])=>{$('times').insertAdjacentHTML('beforeend',`<h3>${title}</h3>`);
   for(let hr=a;hr<=z;hr++){const b=document.createElement('button');b.textContent=hr+':00';b.disabled=!slot(date,hr);b.setAttribute('aria-pressed',time===two(hr)+':00');
    b.onclick=()=>{time=two(hr)+':00';[...$('times').querySelectorAll('button')].forEach(x=>x.setAttribute('aria-pressed',x===b))};$('times').append(b)}})}
 function days(){$('days').innerHTML='';let first,keep;
@@ -130,12 +136,13 @@ function ticket(){
 }
 document.addEventListener('click',ticket);document.addEventListener('change',ticket);ticket();
 $('send').onclick=()=>{
- const o={car:['sedan','cross','suv'][car],services:picked(),date,time,name:$('name').value.trim(),phone:$('phone').value.trim(),note:$('note').value.trim()};
+ const o={car:['sedan','cross','suv'][car],services:picked(),date,time,consent:$('consent').checked,name:$('name').value.trim(),phone:$('phone').value.trim(),note:$('note').value.trim()};
  let e='';
  if(!o.services.length)e='Выберите хотя бы одну услугу';
  else if(!o.time)e='Выберите свободное время';
  else if(!o.name)e='Напишите имя';
  else if(o.phone.replace(/\D/g,'').length<10)e='Проверьте номер телефона';
+ if(!e&&!o.consent)e='Отметьте согласие на обработку данных';
  $('err').textContent=e;
  if(!e)tg.sendData(JSON.stringify(o));
 };
