@@ -5,44 +5,54 @@
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;800&family=Manrope:wght@400;600&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#0b1b33;--card:#132746;--line:#28436c;--text:#eef6ff;--mute:#9db3d1;--acc:#5ee0f2;color-scheme:dark}
-*{box-sizing:border-box}
-body{margin:0;font:16px/1.45 Manrope,system-ui,sans-serif;background:var(--bg);color:var(--text);padding:0 16px 100px}
-header{position:relative;margin:0 -16px;height:210px;display:flex;flex-direction:column;justify-content:center;padding:16px;overflow:hidden;background:linear-gradient(115deg,#12427a 30%,#2a75b8 46%,#123b6d 62%);border-radius:0 0 28px 28px}
-h1{margin:0;font:800 clamp(24px,8vw,38px) Unbounded,system-ui,sans-serif}header p{margin:8px 0 0}
+:root{--bg:#f1f4fb;--card:#fff;--ink:#0c1228;--mute:#66708c;--acc:#3157ff;--lime:#c9ff47;color-scheme:light}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font:15px/1.45 Manrope,system-ui,sans-serif;background:var(--bg);color:var(--ink);padding:12px 14px calc(110px + env(safe-area-inset-bottom))}
+header{position:relative;height:250px;display:flex;flex-direction:column;justify-content:flex-end;padding:22px;overflow:hidden;border-radius:30px;color:#fff;background:radial-gradient(circle at 90% 0,#3157ff 0,transparent 55%),radial-gradient(circle at 0 100%,#00b7c7 0,transparent 45%),var(--ink)}
+h1{margin:0;font:800 clamp(23px,7.4vw,36px) Unbounded,system-ui,sans-serif;letter-spacing:-.02em}
+header p{margin:6px 0 0;opacity:.8}header p.hint{position:absolute;top:18px;left:18px;margin:0;padding:6px 12px;border-radius:99px;background:var(--lime);color:var(--ink);opacity:1;font-weight:600;font-size:13px}
 canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;transition:opacity .6s}
-h2{font:500 17px Unbounded,system-ui,sans-serif;margin:26px 0 10px}
-select,input,textarea{width:100%;padding:13px;margin-bottom:8px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--text);font:inherit}
-.s{display:flex;gap:12px;align-items:center;padding:14px;border:1px solid var(--line);border-radius:16px;margin-bottom:8px;background:var(--card)}
-.s:has(:checked){border-color:var(--acc);box-shadow:0 0 0 1px var(--acc),0 0 18px #5ee0f240}
-.s input{width:22px;height:22px;margin:0;accent-color:var(--acc)}
-.s span{flex:1;font-weight:600}.s small{color:var(--acc);white-space:nowrap;font:500 13px Unbounded,system-ui}
-button{position:fixed;left:16px;right:16px;bottom:calc(12px + env(safe-area-inset-bottom));padding:17px;border:0;border-radius:16px;background:var(--acc);color:#06213a;font:800 15px Unbounded,system-ui}
-#err{color:#ffc7a1;min-height:24px;margin:8px 0}
+h2{font:500 17px Unbounded,system-ui,sans-serif;margin:28px 4px 12px}
+.seg{display:flex;gap:4px;padding:5px;border-radius:18px;background:#e2e7f4}
+.seg button{flex:1;padding:11px 4px;border:0;border-radius:14px;background:none;color:var(--mute);font:600 13px Manrope,system-ui}
+.seg button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 4px 12px #0c12281f}
+.s{display:flex;gap:14px;align-items:center;padding:16px;margin-bottom:10px;border-radius:22px;border:2px solid transparent;background:var(--card);box-shadow:0 6px 20px #2a3a6e0f;transition:border-color .2s,background .2s}
+.s:has(:checked){border-color:var(--acc);background:#edf1ff}
+.s input{appearance:none;flex:none;width:26px;height:26px;margin:0;border:2px solid #c5cde0;border-radius:50%}
+.s input:checked{border:0;background:var(--acc) content-box;background:var(--acc);box-shadow:inset 0 0 0 7px var(--acc),inset 0 0 0 13px #fff}
+.s input:focus-visible,button:focus-visible{outline:3px solid #00b7c7}
+.s span{flex:1;font-weight:600}.s em{display:block;font:normal 400 13px/1.35 Manrope,system-ui;color:var(--mute)}
+.s small{white-space:nowrap;font:800 12px Unbounded,system-ui}
+select.f,input.f,textarea.f{width:100%;min-height:52px;padding:14px 16px;margin-bottom:10px;border:2px solid transparent;border-radius:18px;background:var(--card);color:var(--ink);font:inherit}
+.f:focus{outline:0;border-color:var(--acc)}
+#send{position:fixed;left:14px;right:14px;width:calc(100% - 28px);bottom:calc(12px + env(safe-area-inset-bottom));padding:19px;border:0;border-radius:22px;background:var(--ink);color:var(--lime);font:800 15px Unbounded,system-ui;box-shadow:0 12px 30px #0c122855}
+#err{color:#c2410c;min-height:22px;margin:6px 4px}
 </style></head><body>
-<header><h1>Грязнулька53</h1><p>Детейлинг в Великом Новгороде</p><p>Сотрите грязь пальцем</p><canvas id="mud" aria-hidden="true"></canvas></header>
+<header><h1>Грязнулька53</h1><p>Детейлинг в Великом Новгороде</p><p class="hint">Сотрите грязь пальцем</p><canvas id="mud" aria-hidden="true"></canvas></header>
 <h2>Кузов</h2>
-<select id="car"><option value="sedan">Седан / хэтчбек</option><option value="cross">Кроссовер</option><option value="suv">Внедорожник / минивэн</option></select>
+<div class="seg" id="seg"></div><select id="car" hidden><option value="sedan">Седан / хэтчбек</option><option value="cross">Кроссовер</option><option value="suv">Внедорожник / минивэн</option></select>
 <h2>Услуги</h2><div id="list"></div>
 <h2>Когда и кто</h2>
-<input id="date" type="date" aria-label="Дата">
-<select id="time" aria-label="Время"></select>
-<input id="name" placeholder="Ваше имя" maxlength="50">
-<input id="phone" type="tel" placeholder="Телефон" maxlength="20">
-<textarea id="note" placeholder="Марка авто и пожелания" maxlength="300"></textarea>
+<input id="date" class="f" type="date" aria-label="Дата">
+<select id="time" class="f" aria-label="Время"></select>
+<input id="name" class="f" placeholder="Ваше имя" maxlength="50">
+<input id="phone" class="f" type="tel" placeholder="Телефон" maxlength="20">
+<textarea id="note" class="f" placeholder="Марка авто и пожелания" maxlength="300"></textarea>
 <div id="err" role="alert"></div>
 <button id="send">Записаться</button>
 <script>
 const tg=window.Telegram.WebApp;tg.ready();tg.expand();
 // id и цены должны совпадать с bot.py
-const S=[['wash','Детейлинг-мойка',2300],['interior','Химчистка салона',9000],['polish','Полировка кузова',9000],['ceramic','Керамическое покрытие',15000],['lights','Полировка фар',1500],['glass','Антидождь на стёкла',1500],['engine','Мойка двигателя',1500]];
+const S=[['wash','Детейлинг-мойка',2300],['interior','Химчистка салона',9000],['polish','Полировка кузова',9000],['lights','Полировка фар',1500],['glass','Антидождь на стёкла',1500],['engine','Мойка двигателя',1500]];
+const D={wash:'Кузов, пороги и диски',interior:'Сиденья, пол, потолок и пластик',polish:'Блеск и меньше мелких царапин',lights:'Прозрачная оптика, лучше свет',glass:'Капли сами слетают со стекла',engine:'Чистый подкапотный отсек'};
 const K={sedan:1,cross:1.2,suv:1.4};
 const $=id=>document.getElementById(id);
 const fmt=n=>n.toLocaleString('ru-RU')+' ₽';
 const picked=()=>[...document.querySelectorAll('#list input:checked')].map(e=>e.value);
-S.forEach(([id,n])=>$('list').insertAdjacentHTML('beforeend',`<label class="s"><input type="checkbox" value="${id}"><span>${n}</span><small id="p_${id}"></small></label>`));
+S.forEach(([id,n])=>$('list').insertAdjacentHTML('beforeend',`<label class="s"><input type="checkbox" value="${id}"><span>${n}<em>${D[id]}</em></span><small id="p_${id}"></small></label>`));
 function update(){const k=K[$('car').value];let t=0;S.forEach(([id,,p])=>{const v=Math.round(p*k);$('p_'+id).textContent='от '+fmt(v);if(picked().includes(id))t+=v});$('send').textContent=t?'Записаться, от '+fmt(t):'Записаться'}
 document.addEventListener('change',update);update();
+[...$('car').options].forEach((o,i)=>{const b=document.createElement('button');b.type='button';b.textContent=['Седан','Кроссовер','Внедорожник'][i];b.setAttribute('aria-pressed',!i);b.onclick=()=>{$('car').value=o.value;[...$('seg').children].forEach(x=>x.setAttribute('aria-pressed',x===b));update()};$('seg').append(b)});
 for(let h=9;h<=19;h++)$('time').add(new Option(h+':00'));
 const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());
 $('date').min=$('date').value=d.toISOString().slice(0,10);
