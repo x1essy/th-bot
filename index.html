@@ -35,6 +35,21 @@ h2{font:500 17px Unbounded,system-ui,sans-serif;margin:30px 4px 12px}
 .f:focus{outline:0;border-color:var(--blue)}
 #err{color:#ffb38a;min-height:22px;margin:4px}
 #send{position:fixed;z-index:9;left:14px;right:14px;width:calc(100% - 28px);bottom:calc(12px + env(safe-area-inset-bottom));padding:19px;border:0;border-radius:22px;background:var(--acc);color:#0b1020;font:800 15px Unbounded,system-ui;box-shadow:0 10px 34px #c9ff4755}
+#days{display:flex;gap:8px;overflow-x:auto;padding-bottom:10px}
+#days button,#times button{border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--text);font:700 14px Manrope,system-ui;padding:12px 0}
+#days button{flex:0 0 64px}#days small{display:block;color:var(--mute)}
+#times{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:4px 0 14px}
+#days button[aria-pressed=true],#times button[aria-pressed=true]{background:var(--acc);color:#0b1020}
+#days button[aria-pressed=true] small{color:#0b1020}
+#times button:disabled{opacity:.35;text-decoration:line-through}
+#times h3{grid-column:1/-1;margin:8px 4px 0;font:700 13px Manrope,system-ui;color:var(--mute)}
+#days em{display:block;font:600 10px Manrope,system-ui;opacity:.7}#days button:disabled{opacity:.35}
+.ticket{position:relative;margin-top:18px;padding:18px 20px;border-radius:24px;background:#f3f6ff;color:#0b1020}
+.ticket h3{margin:0 0 10px;padding-bottom:12px;border-bottom:2px dashed #b7c0d8;font:800 14px Unbounded,system-ui}
+.ticket::before,.ticket::after{content:"";position:absolute;top:43px;width:22px;height:22px;border-radius:50%;background:var(--bg)}
+.ticket::before{left:-11px}.ticket::after{right:-11px}
+.ticket p{display:flex;justify-content:space-between;gap:16px;margin:8px 0}.ticket span{color:#66708c}.ticket b{text-align:right}
+.ticket .sum{margin-top:14px;font:800 17px Unbounded,system-ui}
 </style></head><body>
 <header>
 <img src="1.jpg" alt="Машина в пене"><img src="2.jpg" alt="Пена на фаре"><img src="3.jpg" alt="Полировка"><img src="4.jpg" alt="Чистка руля"><img src="5.jpg" alt="Чистый салон">
@@ -45,10 +60,13 @@ h2{font:500 17px Unbounded,system-ui,sans-serif;margin:30px 4px 12px}
 <h2>Ваш кузов</h2><div class="seg" id="seg"></div>
 <h2>Услуги</h2><div id="list"></div>
 <h2>Запись</h2>
-<input id="date" class="f" type="date" aria-label="Дата"><select id="time" class="f" aria-label="Время"></select>
+<div id="days"></div><div id="times"></div>
 <input id="name" class="f" placeholder="Ваше имя" maxlength="50">
 <input id="phone" class="f" type="tel" placeholder="Телефон" maxlength="20">
 <textarea id="note" class="f" placeholder="Марка авто и пожелания" maxlength="300"></textarea>
+<div class="ticket"><h3>🎫 Ваш талон в чистоту</h3>
+<p><span>Когда</span><b id="tWhen"></b></p><p><span>Кузов</span><b id="tCar"></b></p><p><span>Услуги</span><b id="tList"></b></p>
+<p class="sum"><span>Итого</span><b id="tSum"></b></p></div>
 <div id="err" role="alert"></div>
 </main>
 <button id="send">Записаться</button>
@@ -81,14 +99,32 @@ function clean(){if(done)return;done=true;c.style.opacity=0;c.style.pointerEvent
 c.onpointermove=e=>{const r=c.getBoundingClientRect();x.globalCompositeOperation='destination-out';x.beginPath();x.arc(e.clientX-r.left,e.clientY-r.top,38,0,7);x.fill();if(++n>45)clean()};
 c.onclick=clean;setTimeout(clean,9000);
 
-for(let h=9;h<=19;h++)$('time').add(new Option(h+':00'));
-const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());
-$('date').min=$('date').value=d.toISOString().slice(0,10);
+const busy=new Set((new URLSearchParams(location.search).get('busy')||'').split(','));
+const two=n=>String(n).padStart(2,'0');let date='',time='';
+function slot(day,h){const t=new Date(day+'T'+two(h)+':00');return t>new Date()&&!busy.has(day.replaceAll('-','')+two(h))}
+function press(box,b){[...box.children].forEach(x=>x.setAttribute('aria-pressed',x===b))}
+const HOURS=[9,10,11,12,13,14,15,16,17,18,19];
+function times(){$('times').innerHTML='';time='';
+ [['🌅 Утро',9,11],['☀️ День',12,16],['🌙 Вечер',17,19]].forEach(([title,a,z])=>{$('times').insertAdjacentHTML('beforeend',`<h3>${title}</h3>`);
+  for(let hr=a;hr<=z;hr++){const b=document.createElement('button');b.textContent=hr+':00';b.disabled=!slot(date,hr);b.setAttribute('aria-pressed',false);
+   b.onclick=()=>{time=two(hr)+':00';[...$('times').querySelectorAll('button')].forEach(x=>x.setAttribute('aria-pressed',x===b))};$('times').append(b)}})}
+for(let i=0;i<14;i++){const d=new Date();d.setDate(d.getDate()+i);const v=d.getFullYear()+'-'+two(d.getMonth()+1)+'-'+two(d.getDate());
+ const free=HOURS.filter(x=>slot(v,x)).length;
+ const b=document.createElement('button');b.innerHTML=`<small>${d.toLocaleDateString('ru-RU',{weekday:'short'})}</small>${d.getDate()}.${two(d.getMonth()+1)}<em>${free?free+' св.':'занято'}</em>`;b.disabled=!free;b.setAttribute('aria-pressed',false);b.onclick=()=>{date=v;press($('days'),b);times()};$('days').append(b);
+ if(!date&&free)b.click()}
+function ticket(){
+ const list=S.filter(s=>picked().includes(s[0]));
+ $('tWhen').textContent=time?date.slice(8)+'.'+date.slice(5,7)+' в '+time:'выберите время';
+ $('tCar').textContent=['Седан','Кроссовер','Внедорожник'][car];
+ $('tList').textContent=list.map(s=>s[1]).join(', ')||'пока ничего';
+ $('tSum').textContent=fmt(list.reduce((t,s)=>t+s[3][car],0));
+}
+document.addEventListener('click',ticket);document.addEventListener('change',ticket);ticket();
 $('send').onclick=()=>{
- const o={car:['sedan','cross','suv'][car],services:picked(),date:$('date').value,time:$('time').value,name:$('name').value.trim(),phone:$('phone').value.trim(),note:$('note').value.trim()};
+ const o={car:['sedan','cross','suv'][car],services:picked(),date,time,name:$('name').value.trim(),phone:$('phone').value.trim(),note:$('note').value.trim()};
  let e='';
  if(!o.services.length)e='Выберите хотя бы одну услугу';
- else if(!o.date||o.date<$('date').min)e='Выберите сегодняшнюю или будущую дату';
+ else if(!o.time)e='Выберите свободное время';
  else if(!o.name)e='Напишите имя';
  else if(o.phone.replace(/\D/g,'').length<10)e='Проверьте номер телефона';
  $('err').textContent=e;
