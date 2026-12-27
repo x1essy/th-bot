@@ -66,6 +66,7 @@ h2{font:500 17px Unbounded,system-ui,sans-serif;margin:30px 4px 12px}
 <textarea id="note" class="f" placeholder="Марка авто и пожелания" maxlength="300"></textarea>
 <div class="ticket"><h3>🎫 Ваш талон в чистоту</h3>
 <p><span>Когда</span><b id="tWhen"></b></p><p><span>Кузов</span><b id="tCar"></b></p><p><span>Услуги</span><b id="tList"></b></p>
+<p><span>Работа займёт</span><b id="tDur"></b></p>
 <p class="sum"><span>Итого</span><b id="tSum"></b></p></div>
 <div id="err" role="alert"></div>
 </main>
@@ -74,10 +75,11 @@ h2{font:500 17px Unbounded,system-ui,sans-serif;margin:30px 4px 12px}
 const tg=window.Telegram.WebApp;tg.ready();tg.expand();
 // цены: [седан, кроссовер, внедорожник]; должны совпадать с bot.py
 const S=[['wash','Детейлинг-мойка','Кузов, пороги и диски',[2300,2800,3200]],['interior','Химчистка салона','Сиденья, пол, потолок и пластик',[9000,11000,12500]],['polish','Полировка кузова','Блеск и меньше мелких царапин',[9000,11000,12500]],['lights','Полировка фар','Прозрачная оптика, лучше свет',[1500,1500,1500]],['glass','Антидождь на стёкла','Капли сами слетают со стекла',[1500,1800,2100]],['engine','Мойка двигателя','Чистый подкапотный отсек',[1500,1800,2100]]];
+const DUR={wash:2,interior:4,polish:6,lights:1,glass:1,engine:1};
 const $=id=>document.getElementById(id),fmt=n=>n.toLocaleString('ru-RU')+' ₽';
 let car=0;
 const picked=()=>[...document.querySelectorAll('#list input:checked')].map(e=>e.value);
-S.forEach(([id,n,d])=>$('list').insertAdjacentHTML('beforeend',`<label class="s"><input type="checkbox" value="${id}"><span>${n}<em>${d}</em></span><small id="p_${id}"></small></label>`));
+S.forEach(([id,n,d])=>$('list').insertAdjacentHTML('beforeend',`<label class="s"><input type="checkbox" value="${id}"><span>${n}<em>${d} · ~${DUR[id]} ч</em></span><small id="p_${id}"></small></label>`));
 function update(){let t=0;S.forEach(([id,,,p])=>{$('p_'+id).textContent=fmt(p[car]);if(picked().includes(id))t+=p[car]});$('send').textContent=t?'Записаться, '+fmt(t):'Записаться'}
 ['Седан','Кроссовер','Внедорожник'].forEach((n,i)=>{const b=document.createElement('button');b.textContent=n;b.setAttribute('aria-pressed',!i);b.onclick=()=>{car=i;[...$('seg').children].forEach(x=>x.setAttribute('aria-pressed',x===b));update()};$('seg').append(b)});
 $('list').onchange=update;update();
@@ -101,22 +103,29 @@ c.onclick=clean;setTimeout(clean,9000);
 
 const busy=new Set((new URLSearchParams(location.search).get('busy')||'').split(','));
 const two=n=>String(n).padStart(2,'0');let date='',time='';
-function slot(day,h){const t=new Date(day+'T'+two(h)+':00');return t>new Date()&&!busy.has(day.replaceAll('-','')+two(h))}
+function need(){return picked().reduce((t,i)=>t+DUR[i],0)||1}
+function free1(day,h){const t=new Date(day+'T'+two(h)+':00');return t>new Date()&&!busy.has(day.replaceAll('-','')+two(h))}
+function slot(day,h){const d=new Date(day+'T12:00');
+ for(let k=need();k>0;k--){if(!free1(day,h))return false;if(++h>19){h=9;d.setDate(d.getDate()+1);day=d.getFullYear()+'-'+two(d.getMonth()+1)+'-'+two(d.getDate())}}return true}
 function press(box,b){[...box.children].forEach(x=>x.setAttribute('aria-pressed',x===b))}
 const HOURS=[9,10,11,12,13,14,15,16,17,18,19];
-function times(){$('times').innerHTML='';time='';
+function times(){$('times').innerHTML='';if(time&&!slot(date,+time.slice(0,2)))time='';
  [['🌅 Утро',9,11],['☀️ День',12,16],['🌙 Вечер',17,19]].forEach(([title,a,z])=>{$('times').insertAdjacentHTML('beforeend',`<h3>${title}</h3>`);
-  for(let hr=a;hr<=z;hr++){const b=document.createElement('button');b.textContent=hr+':00';b.disabled=!slot(date,hr);b.setAttribute('aria-pressed',false);
+  for(let hr=a;hr<=z;hr++){const b=document.createElement('button');b.textContent=hr+':00';b.disabled=!slot(date,hr);b.setAttribute('aria-pressed',time===two(hr)+':00');
    b.onclick=()=>{time=two(hr)+':00';[...$('times').querySelectorAll('button')].forEach(x=>x.setAttribute('aria-pressed',x===b))};$('times').append(b)}})}
+function days(){$('days').innerHTML='';let first,keep;
 for(let i=0;i<14;i++){const d=new Date();d.setDate(d.getDate()+i);const v=d.getFullYear()+'-'+two(d.getMonth()+1)+'-'+two(d.getDate());
  const free=HOURS.filter(x=>slot(v,x)).length;
- const b=document.createElement('button');b.innerHTML=`<small>${d.toLocaleDateString('ru-RU',{weekday:'short'})}</small>${d.getDate()}.${two(d.getMonth()+1)}<em>${free?free+' св.':'занято'}</em>`;b.disabled=!free;b.setAttribute('aria-pressed',false);b.onclick=()=>{date=v;press($('days'),b);times()};$('days').append(b);
- if(!date&&free)b.click()}
+ const b=document.createElement('button');b.innerHTML=`<small>${d.toLocaleDateString('ru-RU',{weekday:'short'})}</small>${d.getDate()}.${two(d.getMonth()+1)}<em>${free?free+' св.':'занято'}</em>`;b.disabled=!free;b.setAttribute('aria-pressed',false);b.onclick=()=>{if(date!==v)time='';date=v;press($('days'),b);times()};$('days').append(b);
+ if(free){first=first||b;if(v===date)keep=b}}
+ if(keep||first)(keep||first).click();else{date='';time='';$('times').innerHTML=''}}
+days();$('list').addEventListener('change',days);
 function ticket(){
  const list=S.filter(s=>picked().includes(s[0]));
  $('tWhen').textContent=time?date.slice(8)+'.'+date.slice(5,7)+' в '+time:'выберите время';
  $('tCar').textContent=['Седан','Кроссовер','Внедорожник'][car];
  $('tList').textContent=list.map(s=>s[1]).join(', ')||'пока ничего';
+ $('tDur').textContent=list.length?'~'+need()+' ч':'—';
  $('tSum').textContent=fmt(list.reduce((t,s)=>t+s[3][car],0));
 }
 document.addEventListener('click',ticket);document.addEventListener('change',ticket);ticket();
