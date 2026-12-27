@@ -3,71 +3,89 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Грязнулька53</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
-<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;800&family=Manrope:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;800&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#f1f4fb;--card:#fff;--ink:#0c1228;--mute:#66708c;--acc:#3157ff;--lime:#c9ff47;color-scheme:light}
+:root{--bg:#080b14;--card:#121827;--line:#232c42;--text:#f3f6ff;--mute:#8f9ab5;--acc:#c9ff47;--blue:#3d7bff;color-scheme:dark}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;font:15px/1.45 Manrope,system-ui,sans-serif;background:var(--bg);color:var(--ink);padding:12px 14px calc(110px + env(safe-area-inset-bottom))}
-header{position:relative;height:250px;display:flex;flex-direction:column;justify-content:flex-end;padding:22px;overflow:hidden;border-radius:30px;color:#fff;background:radial-gradient(circle at 90% 0,#3157ff 0,transparent 55%),radial-gradient(circle at 0 100%,#00b7c7 0,transparent 45%),var(--ink)}
-h1{margin:0;font:800 clamp(23px,7.4vw,36px) Unbounded,system-ui,sans-serif;letter-spacing:-.02em}
-header p{margin:6px 0 0;opacity:.8}header p.hint{position:absolute;top:18px;left:18px;margin:0;padding:6px 12px;border-radius:99px;background:var(--lime);color:var(--ink);opacity:1;font-weight:600;font-size:13px}
-canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;transition:opacity .6s}
-h2{font:500 17px Unbounded,system-ui,sans-serif;margin:28px 4px 12px}
-.seg{display:flex;gap:4px;padding:5px;border-radius:18px;background:#e2e7f4}
-.seg button{flex:1;padding:11px 4px;border:0;border-radius:14px;background:none;color:var(--mute);font:600 13px Manrope,system-ui}
-.seg button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 4px 12px #0c12281f}
-.s{display:flex;gap:14px;align-items:center;padding:16px;margin-bottom:10px;border-radius:22px;border:2px solid transparent;background:var(--card);box-shadow:0 6px 20px #2a3a6e0f;transition:border-color .2s,background .2s}
-.s:has(:checked){border-color:var(--acc);background:#edf1ff}
-.s input{appearance:none;flex:none;width:26px;height:26px;margin:0;border:2px solid #c5cde0;border-radius:50%}
-.s input:checked{border:0;background:var(--acc) content-box;background:var(--acc);box-shadow:inset 0 0 0 7px var(--acc),inset 0 0 0 13px #fff}
-.s input:focus-visible,button:focus-visible{outline:3px solid #00b7c7}
-.s span{flex:1;font-weight:600}.s em{display:block;font:normal 400 13px/1.35 Manrope,system-ui;color:var(--mute)}
-.s small{white-space:nowrap;font:800 12px Unbounded,system-ui}
-select.f,input.f,textarea.f{width:100%;min-height:52px;padding:14px 16px;margin-bottom:10px;border:2px solid transparent;border-radius:18px;background:var(--card);color:var(--ink);font:inherit}
-.f:focus{outline:0;border-color:var(--acc)}
-#send{position:fixed;left:14px;right:14px;width:calc(100% - 28px);bottom:calc(12px + env(safe-area-inset-bottom));padding:19px;border:0;border-radius:22px;background:var(--ink);color:var(--lime);font:800 15px Unbounded,system-ui;box-shadow:0 12px 30px #0c122855}
-#err{color:#c2410c;min-height:22px;margin:6px 4px}
-.gal{margin-top:14px}
-#slides{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:26px}
-#slides::-webkit-scrollbar{display:none}
-figure{position:relative;flex:0 0 100%;margin:0;aspect-ratio:1;scroll-snap-align:start;overflow:hidden;border-radius:26px;background:var(--ink)}
-figure img{width:100%;height:100%;object-fit:cover}
-figcaption{position:absolute;inset:auto 0 0;padding:44px 18px 16px;color:#fff;background:linear-gradient(transparent,#0c1228e6);font:500 15px Unbounded,system-ui}
-#dots{display:flex;justify-content:center;gap:6px;margin-top:10px}
-#dots i{width:7px;height:7px;border-radius:9px;background:#c5cde0;transition:width .3s}
-#dots i.on{width:22px;background:var(--acc)}
+body{margin:0;font:15px/1.45 Manrope,system-ui,sans-serif;background:var(--bg);color:var(--text);padding-bottom:calc(120px + env(safe-area-inset-bottom))}
+header{position:relative;height:440px;overflow:hidden;border-radius:0 0 34px 34px;background:linear-gradient(135deg,#1b3a9e,#0b1020)}
+header img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.14);transition:opacity 1s,transform 5s linear}
+header img.on{opacity:1;transform:scale(1)}
+.txt{position:absolute;inset:auto 0 0;padding:100px 20px 22px;background:linear-gradient(transparent,#080b14f2 75%)}
+h1{margin:0;font:800 clamp(24px,7.6vw,38px) Unbounded,system-ui,sans-serif;letter-spacing:-.02em}
+.txt p{margin:6px 0 14px;color:#c9d2ea}
+#dots{position:relative;z-index:3;display:flex;gap:6px}
+#dots i{flex:1;height:4px;border-radius:4px;background:#ffffff38;cursor:pointer}
+#dots i.on{background:var(--acc)}
+canvas{position:absolute;inset:0;z-index:2;width:100%;height:100%;touch-action:pan-y;transition:opacity .7s}
+#say{position:absolute;z-index:3;top:16px;left:50%;transform:translateX(-50%);white-space:nowrap;padding:9px 16px;border-radius:99px;background:var(--acc);color:#0b1020;font:700 13px Manrope,system-ui;pointer-events:none}
+main{padding:0 14px;max-width:560px;margin:auto}
+h2{font:500 17px Unbounded,system-ui,sans-serif;margin:30px 4px 12px}
+.seg{display:flex;gap:4px;padding:5px;border-radius:18px;background:var(--card);border:1px solid var(--line)}
+.seg button{flex:1;padding:12px 4px;border:0;border-radius:14px;background:none;color:var(--mute);font:700 13px Manrope,system-ui}
+.seg button[aria-pressed=true]{background:var(--blue);color:#fff;box-shadow:0 6px 18px #3d7bff66}
+.s{display:flex;gap:14px;align-items:center;padding:17px 16px;margin-bottom:10px;border-radius:22px;border:1px solid var(--line);background:linear-gradient(140deg,#151d30,#0f1422);transition:.2s}
+.s:has(:checked){border-color:var(--acc);box-shadow:0 0 24px #c9ff4730}
+.s input{appearance:none;flex:none;width:26px;height:26px;margin:0;border:2px solid #3a4666;border-radius:9px;display:grid;place-content:center}
+.s input:checked{background:var(--acc);border-color:var(--acc)}
+.s input:checked::after{content:"✓";color:#0b1020;font-weight:800}
+.s span{flex:1;font-weight:700}.s em{display:block;font:normal 400 13px/1.35 Manrope,system-ui;color:var(--mute)}
+.s small{white-space:nowrap;font:800 12px Unbounded,system-ui;color:var(--acc)}
+.f{width:100%;min-height:52px;margin-bottom:10px;padding:14px 16px;border:1px solid var(--line);border-radius:18px;background:var(--card);color:var(--text);font:inherit}
+.f:focus{outline:0;border-color:var(--blue)}
+#err{color:#ffb38a;min-height:22px;margin:4px}
+#send{position:fixed;z-index:9;left:14px;right:14px;width:calc(100% - 28px);bottom:calc(12px + env(safe-area-inset-bottom));padding:19px;border:0;border-radius:22px;background:var(--acc);color:#0b1020;font:800 15px Unbounded,system-ui;box-shadow:0 10px 34px #c9ff4755}
 </style></head><body>
-<header><h1>Грязнулька53</h1><p>Детейлинг в Великом Новгороде</p><p class="hint">Сотрите грязь пальцем</p><canvas id="mud" aria-hidden="true"></canvas></header>
-<section class="gal"><div id="slides"><figure><img src="1.jpg" alt="Пенная мойка"><figcaption>Пенная мойка</figcaption></figure><figure><img src="2.jpg" alt="Пена бережно снимает грязь"><figcaption>Пена бережно снимает грязь</figcaption></figure><figure><img src="3.jpg" alt="Полируем до блеска"><figcaption>Полируем до блеска</figcaption></figure><figure><img src="4.jpg" alt="Чистим каждую деталь"><figcaption>Чистим каждую деталь</figcaption></figure><figure><img src="5.jpg" alt="Салон как новый"><figcaption>Салон как новый</figcaption></figure></div><div id="dots"></div></section>
-<h2>Кузов</h2>
-<div class="seg" id="seg"></div><select id="car" hidden><option value="sedan">Седан / хэтчбек</option><option value="cross">Кроссовер</option><option value="suv">Внедорожник / минивэн</option></select>
+<header>
+<img src="1.jpg" alt="Машина в пене"><img src="2.jpg" alt="Пена на фаре"><img src="3.jpg" alt="Полировка"><img src="4.jpg" alt="Чистка руля"><img src="5.jpg" alt="Чистый салон">
+<div class="txt"><h1>Грязнулька53</h1><p>Детейлинг в Великом Новгороде</p><div id="dots"></div></div>
+<canvas id="foam" aria-hidden="true"></canvas><div id="say">🫧 Кто тут грязнуля? Смой пену!</div>
+</header>
+<main>
+<h2>Ваш кузов</h2><div class="seg" id="seg"></div>
 <h2>Услуги</h2><div id="list"></div>
-<h2>Когда и кто</h2>
-<input id="date" class="f" type="date" aria-label="Дата">
-<select id="time" class="f" aria-label="Время"></select>
+<h2>Запись</h2>
+<input id="date" class="f" type="date" aria-label="Дата"><select id="time" class="f" aria-label="Время"></select>
 <input id="name" class="f" placeholder="Ваше имя" maxlength="50">
 <input id="phone" class="f" type="tel" placeholder="Телефон" maxlength="20">
 <textarea id="note" class="f" placeholder="Марка авто и пожелания" maxlength="300"></textarea>
 <div id="err" role="alert"></div>
+</main>
 <button id="send">Записаться</button>
 <script>
 const tg=window.Telegram.WebApp;tg.ready();tg.expand();
-// цены: [седан, кроссовер, внедорожник]; id и цены должны совпадать с bot.py
-const S=[['wash','Детейлинг-мойка',[2300,2800,3200]],['interior','Химчистка салона',[9000,11000,12500]],['polish','Полировка кузова',[9000,11000,12500]],['lights','Полировка фар',[1500,1500,1500]],['glass','Антидождь на стёкла',[1500,1800,2100]],['engine','Мойка двигателя',[1500,1800,2100]]];
-const D={wash:'Кузов, пороги и диски',interior:'Сиденья, пол, потолок и пластик',polish:'Блеск и меньше мелких царапин',lights:'Прозрачная оптика, лучше свет',glass:'Капли сами слетают со стекла',engine:'Чистый подкапотный отсек'};
-const K={sedan:0,cross:1,suv:2};
-const $=id=>document.getElementById(id);
-const fmt=n=>n.toLocaleString('ru-RU')+' ₽';
+// цены: [седан, кроссовер, внедорожник]; должны совпадать с bot.py
+const S=[['wash','Детейлинг-мойка','Кузов, пороги и диски',[2300,2800,3200]],['interior','Химчистка салона','Сиденья, пол, потолок и пластик',[9000,11000,12500]],['polish','Полировка кузова','Блеск и меньше мелких царапин',[9000,11000,12500]],['lights','Полировка фар','Прозрачная оптика, лучше свет',[1500,1500,1500]],['glass','Антидождь на стёкла','Капли сами слетают со стекла',[1500,1800,2100]],['engine','Мойка двигателя','Чистый подкапотный отсек',[1500,1800,2100]]];
+const $=id=>document.getElementById(id),fmt=n=>n.toLocaleString('ru-RU')+' ₽';
+let car=0;
 const picked=()=>[...document.querySelectorAll('#list input:checked')].map(e=>e.value);
-S.forEach(([id,n])=>$('list').insertAdjacentHTML('beforeend',`<label class="s"><input type="checkbox" value="${id}"><span>${n}<em>${D[id]}</em></span><small id="p_${id}"></small></label>`));
-function update(){const k=K[$('car').value];let t=0;S.forEach(([id,,p])=>{const v=p[k];$('p_'+id).textContent=fmt(v);if(picked().includes(id))t+=v});$('send').textContent=t?'Записаться, '+fmt(t):'Записаться'}
-document.addEventListener('change',update);update();
-[...$('car').options].forEach((o,i)=>{const b=document.createElement('button');b.type='button';b.textContent=['Седан','Кроссовер','Внедорожник'][i];b.setAttribute('aria-pressed',!i);b.onclick=()=>{$('car').value=o.value;[...$('seg').children].forEach(x=>x.setAttribute('aria-pressed',x===b));update()};$('seg').append(b)});
+S.forEach(([id,n,d])=>$('list').insertAdjacentHTML('beforeend',`<label class="s"><input type="checkbox" value="${id}"><span>${n}<em>${d}</em></span><small id="p_${id}"></small></label>`));
+function update(){let t=0;S.forEach(([id,,,p])=>{$('p_'+id).textContent=fmt(p[car]);if(picked().includes(id))t+=p[car]});$('send').textContent=t?'Записаться, '+fmt(t):'Записаться'}
+['Седан','Кроссовер','Внедорожник'].forEach((n,i)=>{const b=document.createElement('button');b.textContent=n;b.setAttribute('aria-pressed',!i);b.onclick=()=>{car=i;[...$('seg').children].forEach(x=>x.setAttribute('aria-pressed',x===b));update()};$('seg').append(b)});
+$('list').onchange=update;update();
+
+// слайд-шоу
+let pics=[...document.querySelectorAll('header img')],cur=0,timer;
+function show(i){cur=(i+pics.length)%pics.length;pics.forEach((p,j)=>p.classList.toggle('on',j===cur));[...$('dots').children].forEach((d,j)=>d.classList.toggle('on',j===cur))}
+function play(){clearInterval(timer);timer=setInterval(()=>pics.length>1&&show(cur+1),3500)}
+function build(){$('dots').innerHTML='';pics.forEach((_,i)=>{const d=document.createElement('i');d.onclick=()=>{show(i);play()};$('dots').append(d)});if(pics.length){show(cur);play()}}
+pics.forEach(p=>{const bad=()=>{pics=pics.filter(x=>x!==p);p.remove();build()};p.onerror=bad;if(p.complete&&!p.naturalWidth)bad()});
+build();
+
+// пена
+const c=$('foam'),x=c.getContext('2d');
+c.width=c.offsetWidth;c.height=c.offsetHeight;
+for(let i=0;i<520;i++){const px=Math.random()*c.width,py=Math.random()*c.height,r=10+Math.random()*24,g=x.createRadialGradient(px-r/3,py-r/3,1,px,py,r);g.addColorStop(0,'#fff');g.addColorStop(1,'#c4ddfff0');x.fillStyle=g;x.beginPath();x.arc(px,py,r,0,7);x.fill()}
+let n=0,done=false;
+function clean(){if(done)return;done=true;c.style.opacity=0;c.style.pointerEvents='none';$('say').textContent='✨ Вот это блеск!';setTimeout(()=>$('say').hidden=true,2200);tg.HapticFeedback?.notificationOccurred('success')}
+c.onpointermove=e=>{const r=c.getBoundingClientRect();x.globalCompositeOperation='destination-out';x.beginPath();x.arc(e.clientX-r.left,e.clientY-r.top,38,0,7);x.fill();if(++n>45)clean()};
+c.onclick=clean;setTimeout(clean,9000);
+
 for(let h=9;h<=19;h++)$('time').add(new Option(h+':00'));
 const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());
 $('date').min=$('date').value=d.toISOString().slice(0,10);
 $('send').onclick=()=>{
- const o={car:$('car').value,services:picked(),date:$('date').value,time:$('time').value,name:$('name').value.trim(),phone:$('phone').value.trim(),note:$('note').value.trim()};
+ const o={car:['sedan','cross','suv'][car],services:picked(),date:$('date').value,time:$('time').value,name:$('name').value.trim(),phone:$('phone').value.trim(),note:$('note').value.trim()};
  let e='';
  if(!o.services.length)e='Выберите хотя бы одну услугу';
  else if(!o.date||o.date<$('date').min)e='Выберите сегодняшнюю или будущую дату';
@@ -76,21 +94,4 @@ $('send').onclick=()=>{
  $('err').textContent=e;
  if(!e)tg.sendData(JSON.stringify(o));
 };
-const c=document.getElementById('mud'),x=c.getContext('2d');
-c.width=c.offsetWidth;c.height=c.offsetHeight;
-x.fillStyle='#8a6440';x.fillRect(0,0,c.width,c.height);
-for(let i=0;i<260;i++){x.fillStyle=['#6f4d2e','#9d7750','#5c3f26'][i%3];x.beginPath();x.arc(Math.random()*c.width,Math.random()*c.height,2+Math.random()*12,0,7);x.fill()}
-x.fillStyle='#fff';x.font='800 20px system-ui';x.textAlign='center';x.fillText('Помой меня',c.width/2,c.height/2);
-let wiped=0;
-c.onpointermove=e=>{const r=c.getBoundingClientRect();x.globalCompositeOperation='destination-out';x.beginPath();x.arc(e.clientX-r.left,e.clientY-r.top,28,0,7);x.fill();if(++wiped>60){c.style.opacity=0;c.style.pointerEvents='none'}};
-c.onclick=()=>{c.style.opacity=0;c.style.pointerEvents='none'};
-const sl=$('slides'),dots=$('dots');let cur=0,pause=0;
-function paint(){[...dots.children].forEach((x,i)=>x.className=i===cur?'on':'')}
-function build(){dots.innerHTML='<i></i>'.repeat(sl.children.length);cur=Math.min(cur,Math.max(sl.children.length-1,0));paint();document.querySelector('.gal').hidden=!sl.children.length}
-sl.querySelectorAll('img').forEach(im=>{const bad=()=>{im.parentNode.remove();build()};if(im.complete&&!im.naturalWidth)bad();else im.onerror=bad});
-build();
-const step=()=>sl.clientWidth+10;
-sl.onscroll=()=>{cur=Math.round(sl.scrollLeft/step());paint()};
-sl.onpointerdown=sl.ontouchstart=()=>{pause=Date.now()+8000};
-if(!matchMedia('(prefers-reduced-motion: reduce)').matches)setInterval(()=>{const n=sl.children.length;if(n>1&&Date.now()>pause)sl.scrollTo({left:(cur+1)%n*step(),behavior:'smooth'})},4000);
 </script></body></html>
